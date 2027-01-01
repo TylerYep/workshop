@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from typing import Any, cast
+from typing import cast
 
 from cs.structures import Edge, Graph
 from cs.util import Comparable
@@ -10,12 +10,13 @@ from cs.util import Comparable
 def bipartite_matching[V: Comparable](
     graph: Graph[V], left: Iterable[V] | Mapping[V, int], right: Iterable[V]
 ) -> tuple[Graph[V], list[Edge[V]]]:
-    source = cast(Any, "Source")
-    sink = cast(Any, "Sink")
+    source = cast(V, "Source")
+    sink = cast(V, "Sink")
     graph.add_node(source)
     graph.add_node(sink)
     if isinstance(left, Mapping):
-        for node, count in left.items():
+        left_counts = cast(Mapping[V, int], left)
+        for node, count in left_counts.items():
             graph.add_edge(source, node, weight=count)
     else:
         for node in left:
@@ -57,8 +58,9 @@ def ford_max_flow_network[V: Comparable](
 
     Runtime: O((m + n)F)
     """
-    flow_network = Graph.from_graph(
-        graph, edge_fn=lambda e: Edge(**e, capacity=e.weight, flow=0)
+    flow_network = cast(
+        Graph[V],
+        Graph.from_graph(graph, edge_fn=lambda e: Edge(**e, capacity=e.weight, flow=0)),
     )
     if source == sink:
         return flow_network
@@ -66,10 +68,13 @@ def ford_max_flow_network[V: Comparable](
     # Pushing flow across an edge in the original graph is equivalent to retracting flow
     # across an edge in the residual graph. The flow across an edge is represented
     # implicitly by the amount of capacity remaining on its residual edge.
-    residual_graph = Graph.from_graph(
-        flow_network,
-        edge_fn=lambda e: Edge(
-            e.start, e.end, capacity=e["capacity"] - e["flow"], is_residual=False
+    residual_graph = cast(
+        Graph[V],
+        Graph.from_graph(
+            flow_network,
+            edge_fn=lambda e: Edge(
+                e.start, e.end, capacity=e["capacity"] - e["flow"], is_residual=False
+            ),
         ),
     )
     # Add all of the reverse edges with capacity equal to the reverse flow.

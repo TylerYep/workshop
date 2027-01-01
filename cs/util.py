@@ -13,7 +13,7 @@ C = TypeVar("C", bound="Comparable")
 class Comparable(Protocol):
     @abstractmethod
     @override
-    def __eq__(self, other: object) -> bool:
+    def __eq__(self, other: object, /) -> bool:
         pass
 
     @override
@@ -21,16 +21,16 @@ class Comparable(Protocol):
         return 0
 
     @abstractmethod
-    def __lt__(self: C, other: C) -> bool:
+    def __lt__(self, other: Self, /) -> bool:
         pass
 
-    def __gt__(self, other: Self) -> bool:
+    def __gt__(self, other: Self, /) -> bool:
         return (not self < other) and self != other
 
-    def __le__(self, other: Self) -> bool:
+    def __le__(self, other: Self, /) -> bool:
         return self < other or self == other
 
-    def __ge__(self, other: Self) -> bool:
+    def __ge__(self, other: Self, /) -> bool:
         return not self < other
 
 

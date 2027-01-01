@@ -11,7 +11,7 @@ def merge_sort[T: Comparable](array: list[T]) -> list[T]:
     def merge(left: list[T], right: list[T]) -> list[T]:
         """Merge sort merging function."""
         left_index, right_index = 0, 0
-        result = []
+        result: list[T] = []
         while left_index < len(left) and right_index < len(right):
             if left[left_index] < right[right_index]:
                 result.append(left[left_index])

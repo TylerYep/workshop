@@ -107,6 +107,8 @@ def decode(root: HuffmanTreeNode, filepath: Path) -> str:
                 curr = cast(HuffmanTreeNode, curr.left)
             elif bit == "1":
                 curr = cast(HuffmanTreeNode, curr.right)
+            else:
+                raise ValueError(f"Invalid bit: {bit}")
     output += curr.letter
     return output
 

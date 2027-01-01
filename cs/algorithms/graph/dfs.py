@@ -59,11 +59,10 @@ def dfs_traversal[V: Comparable](
 
     Runtime: O(V + E)
     """
-    if visited is None:
-        visited = set()
-    visited.add(start)
-    connected_nodes = {start}
+    visited_nodes: set[V] = set() if visited is None else visited
+    visited_nodes.add(start)
+    connected_nodes: set[V] = {start}
     for neighbor in graph[start]:
-        if neighbor not in visited:
-            connected_nodes |= dfs_traversal(graph, neighbor, visited)
+        if neighbor not in visited_nodes:
+            connected_nodes |= dfs_traversal(graph, neighbor, visited_nodes)
     return connected_nodes

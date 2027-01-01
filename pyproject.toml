@@ -106,3 +106,17 @@ exclude = [
 	"explore/neural_net.py",
 	"explore/runner.py",
 ]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+return-type-inference = "always"
+strict-generic-narrowing = true
+strict-equality-semantics = true
+respect-type-ignore-comments = true
+
+[tool.ty.src]
+exclude = [
+    "explore/",
+]

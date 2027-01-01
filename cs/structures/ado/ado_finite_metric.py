@@ -79,11 +79,14 @@ class ApproxFiniteMetricOracle:
             p[(i, v)] = w
         """
         min_dist = math.inf
+        closest_w: Vertex | None = None
         for w in A_i:  # iterate over vertices
             computed_dist = self.distance_fn(w, v)
             if computed_dist < min_dist:
                 min_dist = computed_dist
                 closest_w = w
+        if closest_w is None:
+            raise RuntimeError("Cannot find a closest vertex in an empty set.")
         return min_dist, closest_w
 
     def query(self, u: Vertex, v: Vertex) -> float:

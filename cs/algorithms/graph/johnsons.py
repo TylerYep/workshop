@@ -22,8 +22,8 @@ def johnsons_shortest_paths[V: Comparable](graph: Graph[V]) -> dict[V, dict[V, f
     # copying the graph and adding an extra node. Adding a new directed source node
     # ensures that there will be no negative cycles in this new graph. We convert the
     # graph into a Node[tuple[V]] type in order to ensure we can add a new, unique node.
-    aug_graph = Graph.from_graph(graph, node_fn=lambda x: Node((x,)))
-    source_node = Node(())
+    aug_graph = Graph.from_graph(graph, node_fn=lambda x: Node[tuple[V, ...]]((x,)))
+    source_node = Node[tuple[V, ...]](())
     aug_graph.add_node(source_node)
     for u in aug_graph:
         if u != source_node:

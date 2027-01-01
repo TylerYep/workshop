@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from collections import deque
 from dataclasses import dataclass
-from typing import Self, override
+from typing import Self, cast, override
 from uuid import UUID, uuid4
 
 from cs.structures.heap.heap import Heap
@@ -100,8 +100,9 @@ class FibonacciHeap[T: Comparable](Heap[T]):
     def __or__(self, other: object) -> FibonacciHeap[T]:
         # TODO: this is a destructive operation
         if isinstance(other, FibonacciHeap):
-            result = FibonacciHeap[T]()
-            self.merge(other)
+            other_heap = cast(FibonacciHeap[T], other)
+            result: FibonacciHeap[T] = FibonacciHeap()
+            self.merge(other_heap)
             result.merge(self)
             return result
         raise NotImplementedError
@@ -109,7 +110,7 @@ class FibonacciHeap[T: Comparable](Heap[T]):
     @override
     def __ior__(self, other: object) -> Self:
         if isinstance(other, FibonacciHeap):
-            self.merge(other)
+            self.merge(cast(FibonacciHeap[T], other))
             return self
         raise NotImplementedError
 

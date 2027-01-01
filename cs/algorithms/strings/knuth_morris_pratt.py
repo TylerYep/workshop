@@ -12,39 +12,43 @@ def kmp_string_match(needle: str, haystack: str) -> int | None:
 
     kmp_string_match("0101", "0011001011") == 5
     """
-    # Create the failure table, which for length zero is None.
-    fail = [0]
-    for i, ch in enumerate(needle):
-        # Keep track of the size of the subproblem we're dealing with, which
-        # starts off using the first i characters of the string.
-        j = i
-        while True:
-            # If j hits zero, the recursion says that the resulting value is
-            # zero since we're looking for the LPB of a single-character string.
-            if j == 0:
-                fail.append(0)
-                break
-
-            # Otherwise, if the character one step after the LPB matches the
-            # next character in the sequence, then we can extend the LPB by one
-            # character to get an LPB for the whole sequence.
-            if needle[fail[j]] == ch:
-                fail.append(fail[j] + 1)
-                break
-
-            # Finally, if neither of these hold, then we need to reduce the
-            # subproblem to the LPB of the LPB.
-            j = fail[j]
+    # Create the failure table. For an empty needle this stays a single zero,
+    # which is the longest proper border of a length-zero prefix.
+    # lps[i] is the longest proper prefix of needle[: i + 1] that is also a suffix.
+    # fail[0] is padding so the search loop can read fail[match] as that border
+    # length for needle[:match].
+    lps: list[int] = [0] * len(needle)
+    length = 0
+    i = 1
+    while i < len(needle):
+        # length is the current border candidate for the prefix ending at i - 1.
+        if needle[i] == needle[length]:
+            # The next character continues that border, so extend it by one to
+            # get the longest proper border of needle[: i + 1].
+            length += 1
+            lps[i] = length
+            i += 1
+        elif length != 0:
+            # The candidate border cannot be extended, so fall back to the
+            # longest proper border of that border and try again.
+            length = lps[length - 1]
+        else:
+            # A prefix whose candidate border is empty has no proper border.
+            lps[i] = 0
+            i += 1
+    fail: list[int] = [0, *lps]
 
     # Keep track of the start index and next match position, both of which
     # start at zero since our candidate match is at the beginning and is trying
     # to match the first character.
-    index, match = 0, 0
+    index = 0
+    match = 0
     while index + match < len(haystack):
         # If the current char matches the expected char, bump up the match index.
-        if haystack[index + match] == needle[match]:
+        if match < len(needle) and haystack[index + match] == needle[match]:
             match += 1
             if match == len(needle):
+                assert isinstance(index, int)
                 return index
 
         # Otherwise, we need to look at the fail table to determine what to do next.

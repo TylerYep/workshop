@@ -14,12 +14,9 @@ class Color(Enum):
     RED = "red"
 
 
-@dataclass(order=True, repr=False, slots=True)
+@dataclass(repr=False, slots=True)
 @override
 class RedBlackTreeNode[T: Comparable](BinaryTreeNode[T]):
-    left: RedBlackTreeNode[T] | None = None
-    right: RedBlackTreeNode[T] | None = None
-    parent: RedBlackTreeNode[T] | None = dfield(None)
     color: Color = dfield(Color.BLACK)
     rank: int = dfield(0)  # Defined here because rank is not updated in BSTs.
 
@@ -39,7 +36,7 @@ class RedBlackTreeNode[T: Comparable](BinaryTreeNode[T]):
 
 
 @dataclass
-class RedBlackTree[T: Comparable](BinarySearchTree[T]):
+class RedBlackTree[T: Comparable](BinarySearchTree[T, RedBlackTreeNode[T]]):
     """
     A Red-Black tree, which is a self-balancing BST (binary search tree). This tree has
     similar performance to AVL trees, but the balancing is less strict, so it will
@@ -196,7 +193,6 @@ class RedBlackTree[T: Comparable](BinarySearchTree[T]):
             #       N   S
             # Here, N is the node itself.
             parent = node.parent
-            sibling = node.sibling
             grandparent = node.grandparent
             uncle = parent.sibling
 
@@ -228,10 +224,7 @@ class RedBlackTree[T: Comparable](BinarySearchTree[T]):
             #         B             B
             #        / \    -->    / \
             #       N   R         R   R
-            if self.color(parent) is Color.BLACK and (
-                (sibling is None or self.color(sibling) is Color.BLACK)
-                or (sibling is not None and self.color(sibling) is Color.RED)
-            ):
+            if self.color(parent) is Color.BLACK:
                 node.color = Color.RED
                 return
 
@@ -294,10 +287,11 @@ class RedBlackTree[T: Comparable](BinarySearchTree[T]):
             # In other words, we just flip the colors of the nodes and propagate the
             # search upward from the grandparent.
             assert uncle is not None
+            assert grandparent is not None
             parent.color = Color.BLACK
             uncle.color = Color.BLACK
             node.color = Color.RED
-            node = grandparent  # type: ignore[assignment]
+            node = grandparent
 
     def rotate_with_parent(self, node: RedBlackTreeNode[T]) -> None:
         """

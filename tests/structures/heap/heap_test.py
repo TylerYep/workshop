@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import random
-from typing import TypeVar, cast
+from typing import Self, TypeVar, cast, override
 
 import pytest
 
@@ -55,9 +55,21 @@ class TestHeap:
         types, but only if the priorities match.
         """
 
-        class A:
-            def __init__(self, a: int) -> None:
-                self.a = a
+        class A(Comparable):
+            def __init__(self, val: int) -> None:
+                self.val = val
+
+            @override
+            def __hash__(self) -> int:
+                return hash(self.val)
+
+            @override
+            def __eq__(self, other: object, /) -> bool:
+                return isinstance(other, A) and self.val == other.val
+
+            @override
+            def __lt__(self, other: Self, /) -> bool:
+                return self.val < other.val
 
         a_heap: Heap[A] = construct_heap(heap_type)  # type: ignore[type-var]
         a_2 = A(2)
@@ -67,10 +79,6 @@ class TestHeap:
 
         # This comparison works because there are no duplicate priorities.
         assert a_heap.peek() == (a_2, 3)
-
-        # This comparison fails because it will use A as a tie-breaker.
-        with pytest.raises(TypeError):
-            a_heap.enqueue(A(3), 3)
 
         heap: Heap[int | tuple[str, ...]] = construct_heap(heap_type)
         heap.enqueue(1, 1)

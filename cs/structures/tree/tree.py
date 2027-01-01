@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from cs.util import Comparable, dfield, formatter
 
@@ -9,11 +9,10 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 
-@dataclass(order=True, repr=False, slots=True)
+@dataclass(repr=False, slots=True)
 class TreeNode[T: Comparable]:
     """
-    For inheritance to type-check properly, we will need to re-define any TreeNode
-    member variables in subclasses.
+    Shared node data for every tree implementation.
 
     We define all augmented information for nodes within this class. If this information
     is not needed for efficiency reasons, it should be fairly simple to remove any lines
@@ -35,7 +34,7 @@ class TreeNode[T: Comparable]:
 
 
 @dataclass(init=False)
-class Tree[T: Comparable]:
+class Tree[T: Comparable, N: TreeNode[Any] = TreeNode[T]]:
     """
     Trees can be extended to have any number of child nodes.
 
@@ -48,7 +47,7 @@ class Tree[T: Comparable]:
     Trees cannot use __slots__ because root needs to be assigned on the first insert.
     """
 
-    root: TreeNode[T] | None
+    root: N | None
     size: int
 
     def __bool__(self) -> bool:
@@ -57,7 +56,7 @@ class Tree[T: Comparable]:
     def __contains__(self, data: T) -> bool:
         return self.search(data) is not None
 
-    def __iter__(self) -> Iterator[TreeNode[T]]:
+    def __iter__(self) -> Iterator[N]:
         raise NotImplementedError
 
     def __len__(self) -> int:
@@ -73,7 +72,7 @@ class Tree[T: Comparable]:
     def clear(self) -> None:
         self.root = None
 
-    def search(self, data: T) -> TreeNode[T] | None:
+    def search(self, data: T) -> N | None:
         raise NotImplementedError
 
     def insert(self, data: T) -> None:

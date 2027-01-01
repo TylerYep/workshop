@@ -196,9 +196,10 @@ class SkipList[KT: Comparable, VT]:
             # node.next[i].key < key - Jumping to node with key value higher
             #                             or equal to searched key would result
             #                             in skipping searched key.
-            while (
-                i < len(node.next) and node.next[i].key < key  # type: ignore[operator]
-            ):
+            while i < len(node.next):
+                next_key = node.next[i].key
+                if next_key is None or not next_key < key:
+                    break
                 node = node.next[i]
             # Each leftmost node (relative to searched node) will potentially have to
             # be updated.

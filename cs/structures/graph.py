@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator, KeysView, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, override
+from typing import Any, overload, override
 
 from cs.util import Comparable, formatter
 
@@ -85,14 +85,36 @@ class Graph[V: Comparable]:
     def edges(self) -> tuple[Edge[V], ...]:
         return tuple(self._graph[u][v] for u in self._graph for v in self._graph[u])
 
+    @overload
     @classmethod
     def from_graph(
         cls,
         graph: Graph[V],
         *,
         is_directed: bool = True,
-        node_fn: Callable[[V], Any] = lambda x: x,
+        node_fn: None = None,
         edge_fn: Callable[[Edge[V]], Edge[V]] = lambda x: x,
+    ) -> Graph[V]: ...
+
+    @overload
+    @classmethod
+    def from_graph[W: Comparable](
+        cls,
+        graph: Graph[V],
+        *,
+        is_directed: bool = True,
+        node_fn: Callable[[V], W],
+        edge_fn: Callable[[Edge[V]], Edge[Any]] = lambda x: x,
+    ) -> Graph[W]: ...
+
+    @classmethod
+    def from_graph[W: Comparable](
+        cls,
+        graph: Graph[V],
+        *,
+        is_directed: bool = True,
+        node_fn: Callable[[V], Any] | None = None,
+        edge_fn: Callable[[Edge[V]], Edge[Any]] = lambda x: x,
     ) -> Graph[Any]:
         """
         This function is used to make a copy of a graph, or to apply transformations
@@ -100,12 +122,13 @@ class Graph[V: Comparable]:
         We manually copy the contents of the graph in order to avoid sharing the
         same references to neighbor dicts.
         """
+        convert_node: Callable[[V], Any] = (lambda x: x) if node_fn is None else node_fn
         new_graph = Graph[Any](is_directed=is_directed)
         for u in graph:
-            new_graph.add_node(node_fn(u))
+            new_graph.add_node(convert_node(u))
         for u in graph:
             for v in graph[u]:
-                new_u, new_v = node_fn(u), node_fn(v)
+                new_u, new_v = convert_node(u), convert_node(v)
                 edge = edge_fn(graph[u][v])
                 new_graph.add_edge(new_u, new_v, edge.weight, **edge.kwargs)
         return new_graph
@@ -114,7 +137,7 @@ class Graph[V: Comparable]:
     def from_edgelist(
         cls, edge_list: Iterable[Edge[V]], *, is_directed: bool = True
     ) -> Graph[V]:
-        graph = Graph[V](is_directed=is_directed)
+        graph: Graph[V] = Graph(is_directed=is_directed)
         for edge in edge_list:
             if edge.start not in graph:
                 graph.add_node(edge.start)

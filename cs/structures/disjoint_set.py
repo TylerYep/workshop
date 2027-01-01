@@ -7,7 +7,7 @@ from typing import override
 
 
 @dataclass
-class DisjointSetNode[T]:
+class DisjointSetNode[T: Hashable]:
     data: T
     index: int
     rank: int = 0
@@ -29,7 +29,7 @@ class UnionMode(Enum):
 
 
 @dataclass(init=False, repr=False)
-class DisjointSet[T]:
+class DisjointSet[T: Hashable]:
     """
     Implementation of DisjointSet used in Kruskal's algorithm as a union-find data
     structure. Let # of elements n and a(n) be the inverse Ackermann function.
@@ -75,8 +75,10 @@ class DisjointSet[T]:
         rank is the distance from x to its' parent
         root's rank is 0
         """
-        if not isinstance(elem, Hashable):
-            raise KeyError(f"Element is not a hashable type: {elem}")
+        try:
+            hash(elem)
+        except TypeError as exc:
+            raise KeyError(f"Element is not a hashable type: {elem}") from exc
         if elem not in self.data_to_index:
             new_node_index = len(self.node_data)
             node = DisjointSetNode(elem, new_node_index)
@@ -121,11 +123,10 @@ class DisjointSet[T]:
             if x.rank == y.rank:
                 x.rank += 1
 
-        elif self.mode is UnionMode.INDEX:
-            if self.data_to_index[a] < self.data_to_index[b]:
-                x.parent = y.parent
-            else:
-                y.parent = x.parent
+        elif self.data_to_index[a] < self.data_to_index[b]:
+            x.parent = y.parent
+        else:
+            y.parent = x.parent
 
         self.num_roots -= 1
 

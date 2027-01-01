@@ -6,6 +6,7 @@ from typing import (
     Any,
     ClassVar,
     NamedTuple,
+    cast,
     override,
 )
 
@@ -82,12 +83,11 @@ class LRUCache[KT, VT]:
                     cls.decorator_instance_map[func][args] = result
                 return result
 
-            def cache_info() -> LRUCache[KT, VT]:
+            def cache_info() -> LRUCache[Any, Any]:
                 return cls.decorator_instance_map[func]
 
-            cache_decorator_wrapper.cache_info = (  # type: ignore[attr-defined]
-                cache_info
-            )
+            cached_func = cast(Any, cache_decorator_wrapper)
+            cached_func.cache_info = cache_info
             return cache_decorator_wrapper
 
         return cache_decorator_inner

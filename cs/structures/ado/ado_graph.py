@@ -62,7 +62,7 @@ class ApproxDistanceOracle:
         """Variant on Dijkstra's that tracks witnesses."""
         q = UIntPQueue()
         self.a_i_v_distances[i] = [Graph.INFINITY] * self.n
-        self.p[i] = [Graph.INFINITY] * self.n  # type: ignore[list-item]
+        self.p[i] = [-1] * self.n
         for w in self.A[i]:
             self.a_i_v_distances[i][w] = 0
             self.p[i][w] = w

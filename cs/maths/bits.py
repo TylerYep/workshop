@@ -13,6 +13,9 @@ class Bits:
     https://docs.python.org/3/library/operator.html
     """
 
+    val: int
+    length: int
+
     def __init__(self, val: str = "", *, length: int | None = None) -> None:
         assert length is None or length > 0
         is_negative = len(val) > 0 and val[0] == "-"

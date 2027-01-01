@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Self, override
+from typing import Self, cast, override
 from uuid import UUID, uuid4
 
 from cs.structures.heap.heap import Heap
@@ -106,8 +106,9 @@ class BinomialHeap[T: Comparable](Heap[T]):
     def __or__(self, other: object) -> BinomialHeap[T]:
         # TODO: this is a destructive operation
         if isinstance(other, BinomialHeap):
-            result = BinomialHeap[T]()
-            self.merge(other)
+            other_heap = cast(BinomialHeap[T], other)
+            result: BinomialHeap[T] = BinomialHeap()
+            self.merge(other_heap)
             result.merge(self)
             return result
         raise NotImplementedError
@@ -115,7 +116,7 @@ class BinomialHeap[T: Comparable](Heap[T]):
     @override
     def __ior__(self, other: object) -> Self:
         if isinstance(other, BinomialHeap):
-            self.merge(other)
+            self.merge(cast(BinomialHeap[T], other))
             return self
         raise NotImplementedError
 

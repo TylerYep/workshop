@@ -7,7 +7,7 @@ https://en.wikipedia.org/wiki/Hamiltonian_path
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from cs.util import Comparable
 
@@ -40,4 +40,12 @@ def hamiltonian_cycle[V: Comparable](graph: Graph[V], start: V) -> list[V]:
 
     path: list[V | None] = [None] * (len(graph) + 1)
     path[0] = path[-1] = start
-    return cast(list[V], path) if hamilton_cycle(graph, path, 1) else []
+    if not hamilton_cycle(graph, path, 1):
+        return []
+
+    cycle: list[V] = []
+    for vertex in path:
+        if vertex is None:
+            raise RuntimeError("Hamiltonian cycle path is incomplete.")
+        cycle.append(vertex)
+    return cycle

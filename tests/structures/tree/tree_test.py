@@ -1,12 +1,9 @@
-from typing import TYPE_CHECKING, TypeVar, cast
+from typing import Any, TypeVar, cast
 
 import pytest
 
 from cs.structures import BinarySearchTree, RedBlackTree, Tree
 from cs.util import Comparable
-
-if TYPE_CHECKING:
-    from cs.structures.tree.tree import TreeNode
 
 T = TypeVar("T", bound=Comparable)
 parametrize_tree_types = pytest.mark.parametrize(
@@ -15,12 +12,12 @@ parametrize_tree_types = pytest.mark.parametrize(
 TEN_ELEMS = (8, 3, 6, 1, 10, 14, 13, 4, 7, 5)
 
 
-def construct_tree(tree_type: str) -> Tree[T]:
+def construct_tree(tree_type: str) -> Tree[T, Any]:
     tree_map = {
         constructor.__name__: constructor
         for constructor in (BinarySearchTree, RedBlackTree)
     }
-    return cast(Tree[T], tree_map[tree_type]())
+    return cast(Tree[T, Any], tree_map[tree_type]())
 
 
 @parametrize_tree_types
@@ -29,18 +26,18 @@ class TestTree:
 
     @staticmethod
     def test_iter(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for elem in TEN_ELEMS:
             tree.insert(elem)
 
-        prev: TreeNode[int] | None = None
+        prev = None
         for node in tree:
             assert prev is None or prev.data < node.data
             prev = node
 
     @staticmethod
     def test_height_is_balanced(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for elem in (50, 25, 75, 0, 100):
             tree.insert(elem)
 
@@ -49,7 +46,7 @@ class TestTree:
 
     @staticmethod
     def test_search(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for i in (6, 13, 7, 1, 9):
             tree.insert(i)
 
@@ -70,7 +67,7 @@ class TestTree:
 
     @staticmethod
     def test_contains(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for elem in (0, 8, -8, 4, 12, 10, 11):
             tree.insert(elem)
 
@@ -81,7 +78,7 @@ class TestTree:
 
     @staticmethod
     def test_basic_remove(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         tree.insert(3)
         assert 3 in tree
 
@@ -98,13 +95,13 @@ class TestTree:
 
     @staticmethod
     def test_clear(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         tree.clear()
         assert tree.root is None
 
     @staticmethod
     def test_get_max_min(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for i in TEN_ELEMS:
             tree.insert(i)
         assert tree.max_element() == 14
@@ -118,7 +115,7 @@ class TestTree:
 
     @staticmethod
     def test_rank_select(tree_type: str) -> None:
-        tree: Tree[int] = construct_tree(tree_type)
+        tree: Tree[int, Any] = construct_tree(tree_type)
         for elem in TEN_ELEMS:
             tree.insert(elem)
 

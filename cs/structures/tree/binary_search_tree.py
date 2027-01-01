@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast, override
+from typing import TYPE_CHECKING, Any, Self, cast, override
 
 from cs.structures.tree.tree import Tree, TreeNode
 from cs.util import Comparable, dfield
@@ -10,20 +10,20 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 
-@dataclass(order=True, repr=False, slots=True)
+@dataclass(repr=False, slots=True)
 @override
 class BinaryTreeNode[T: Comparable](TreeNode[T]):
-    left: BinaryTreeNode[T] | None = None
-    right: BinaryTreeNode[T] | None = None
-    parent: BinaryTreeNode[T] | None = dfield(None)
+    left: Self | None = None
+    right: Self | None = None
+    parent: Self | None = dfield(None)
 
     @property
-    def grandparent(self) -> BinaryTreeNode[T] | None:
+    def grandparent(self) -> Self | None:
         """Get the current node's grandparent, or None if it doesn't exist."""
         return None if self.parent is None else self.parent.parent
 
     @property
-    def sibling(self) -> BinaryTreeNode[T] | None:
+    def sibling(self) -> Self | None:
         """Get the current node's sibling, or None if it doesn't exist."""
         if self.parent is None:
             return None
@@ -43,7 +43,9 @@ class BinaryTreeNode[T: Comparable](TreeNode[T]):
 
 
 @dataclass
-class BinarySearchTree[T: Comparable](Tree[T]):
+class BinarySearchTree[T: Comparable, N: BinaryTreeNode[Any] = BinaryTreeNode[T]](
+    Tree[T, N]
+):
     """
     BinarySearchTrees contain nodes in sorted order.
 
@@ -51,14 +53,14 @@ class BinarySearchTree[T: Comparable](Tree[T]):
     of the tree to be None, which allows this implementation to type-check.
     """
 
-    root: BinaryTreeNode[T] | None = None
+    root: N | None = None
     size: int = 0
 
     @override
-    def __iter__(self) -> Iterator[BinaryTreeNode[T]]:
+    def __iter__(self) -> Iterator[N]:
         """Performs an in-order traversal over the TreeNodes of the Tree."""
 
-        def _iter(node: BinaryTreeNode[T] | None) -> Iterator[BinaryTreeNode[T]]:
+        def _iter(node: N | None) -> Iterator[N]:
             if node is not None:
                 yield from _iter(node.left)
                 yield node
@@ -93,10 +95,10 @@ class BinarySearchTree[T: Comparable](Tree[T]):
         return self.depth(self.root.left) == self.depth(self.root.right)
 
     @override
-    def search(self, data: T) -> BinaryTreeNode[T] | None:
+    def search(self, data: T) -> N | None:
         """Searches a node in the tree."""
 
-        def _search(node: BinaryTreeNode[T] | None) -> BinaryTreeNode[T] | None:
+        def _search(node: N | None) -> N | None:
             if node is None:
                 return None
             if node.data == data:
@@ -110,11 +112,9 @@ class BinarySearchTree[T: Comparable](Tree[T]):
     def insert(self, data: T) -> None:
         """Puts a new node in the tree."""
 
-        def _insert(
-            node: BinaryTreeNode[T] | None, parent: BinaryTreeNode[T] | None = None
-        ) -> BinaryTreeNode[T]:
+        def _insert(node: N | None, parent: N | None = None) -> N:
             if node is None:
-                return BinaryTreeNode(data, parent=parent)
+                return cast(N, BinaryTreeNode(data, parent=parent))
             if data == node.data:
                 node.count += 1
             elif data < node.data:
@@ -130,9 +130,7 @@ class BinarySearchTree[T: Comparable](Tree[T]):
     def remove(self, data: T) -> None:
         """Removes a node in the tree."""
 
-        def _reassign_nodes(
-            node: BinaryTreeNode[T], new_child: BinaryTreeNode[T] | None
-        ) -> None:
+        def _reassign_nodes(node: N, new_child: N | None) -> None:
             if new_child is not None:
                 new_child.parent = node.parent
 
@@ -143,7 +141,7 @@ class BinarySearchTree[T: Comparable](Tree[T]):
             else:
                 node.parent.left = new_child
 
-        def _get_lowest_node(node: BinaryTreeNode[T]) -> BinaryTreeNode[T]:
+        def _get_lowest_node(node: N) -> N:
             if node.left is None:
                 lowest_node = node
                 _reassign_nodes(node, node.right)
@@ -169,10 +167,12 @@ class BinarySearchTree[T: Comparable](Tree[T]):
             lowest_node = _get_lowest_node(node.right)
             lowest_node.left = node.left
             lowest_node.right = node.right
-            if node.left is not None:
-                node.left.parent = lowest_node
-            if node.right is not None:
-                node.right.parent = lowest_node
+            left_child = cast(N | None, node.left)
+            right_child = cast(N | None, node.right)
+            if left_child is not None:
+                left_child.parent = lowest_node
+            if right_child is not None:
+                right_child.parent = lowest_node
             _reassign_nodes(node, lowest_node)
 
     @override
@@ -183,7 +183,7 @@ class BinarySearchTree[T: Comparable](Tree[T]):
         node = self.root
         while node.right is not None:
             node = node.right
-        return node.data
+        return cast(T, node.data)
 
     @override
     def min_element(self) -> T:
@@ -193,7 +193,7 @@ class BinarySearchTree[T: Comparable](Tree[T]):
         node = self.root
         while node.left is not None:
             node = node.left
-        return node.data
+        return cast(T, node.data)
 
     @override
     def traverse(self, method: str = "inorder") -> Iterator[T]:
@@ -203,16 +203,16 @@ class BinarySearchTree[T: Comparable](Tree[T]):
                 "Method must be one of: 'preorder', 'inorder', or 'postorder'"
             )
 
-        def _traverse(node: BinaryTreeNode[T] | None) -> Iterator[T]:
+        def _traverse(node: N | None) -> Iterator[T]:
             if node is not None:
                 if method == "preorder":
-                    yield node.data
+                    yield cast(T, node.data)
                 yield from _traverse(node.left)
                 if method == "inorder":
-                    yield node.data
+                    yield cast(T, node.data)
                 yield from _traverse(node.right)
                 if method == "postorder":
-                    yield node.data
+                    yield cast(T, node.data)
 
         return _traverse(self.root)
 
@@ -224,7 +224,7 @@ class BinarySearchTree[T: Comparable](Tree[T]):
         (Equivalent code, but this solution avoids evaluating the iterator)
             return list(self)[rank].data
         """
-        return next(node for i, node in enumerate(self) if i == rank).data
+        return cast(T, next(node for i, node in enumerate(self) if i == rank).data)
 
     @override
     def rank_of(self, data: T) -> int:
